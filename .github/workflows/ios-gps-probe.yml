@@ -74,7 +74,12 @@ jobs:
           bash scripts/build/ios.sh "src/${{ inputs.app_dir }}" custom
           mkdir -p app && tar xzf app-ios.tgz -C app
       - name: Tools (AXe)
-        run: brew install -q cameroncooke/axe/axe
+        run: |
+          # AXe pinned to v2.2.0: v2.3.0 (13 Dec) refuses taps on the simulator
+          brew tap -q cameroncooke/axe
+          git -C "$(brew --repo cameroncooke/axe)" checkout -q 3369ab38fbca6e0ca3e29730bfc5e5af01538299
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install -q cameroncooke/axe/axe
+          axe --version || true
       - name: Block hosts
         env: { HOSTS: "${{ inputs.block_hosts }}" }
         run: |
